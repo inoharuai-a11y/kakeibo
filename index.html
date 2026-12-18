@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホで等倍表示。viewport-fit=cover は iPhone の画面の角・切り欠きまで使う指定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ハルの家計簿</title>
+
+  <!-- iPhone のホーム画面に追加したとき用 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="家計簿">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f6f4ef">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body class="type-expense">
+  <header class="app-header">
+    <h1>ハルの家計簿</h1>
+    <div class="account">
+      <button type="button" id="loginButton" class="link-button" hidden>Googleでログイン</button>
+      <button type="button" id="logoutButton" class="link-button" hidden>ログアウト</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 設定がまだのときだけ出る案内 -->
+    <section id="setupNotice" class="notice" hidden>
+      <p><strong>config.js の設定がまだです。</strong></p>
+      <p>クライアントIDを貼ってから、もう一度開いてください。</p>
+      <p class="small">Google Cloud の「承認済みのリダイレクト URI」には、次の URL をそのまま登録します:</p>
+      <code id="redirectUriText" class="copyable"></code>
+    </section>
+
+    <!-- 入力フォーム -->
+    <form id="entryForm" novalidate>
+      <!-- 収入／支出の切り替え（ラジオボタンを2つ並べたもの） -->
+      <fieldset class="segmented" aria-label="収入か支出か">
+        <label><input type="radio" name="type" value="支出" checked><span>支出</span></label>
+        <label><input type="radio" name="type" value="収入"><span>収入</span></label>
+      </fieldset>
+
+      <div class="row">
+        <label class="field field-date">
+          <span class="field-label">日付</span>
+          <input type="date" id="date" name="date" required>
+        </label>
+        <label class="field field-amount">
+          <span class="field-label">金額</span>
+          <span class="amount-box">
+            <span class="yen">¥</span>
+            <input type="text" id="amount" name="amount" inputmode="numeric"
+                   autocomplete="off" placeholder="0" required>
+          </span>
+        </label>
+      </div>
+
+      <!-- カテゴリと支払方法はプルダウン。選択肢は config.js から app.js が入れる -->
+      <div class="row">
+        <label class="field field-half">
+          <span class="field-label">カテゴリ</span>
+          <select id="category" name="category" required></select>
+        </label>
+        <label class="field field-half">
+          <span class="field-label" id="paymentLabel">支払方法</span>
+          <select id="payment" name="payment" required></select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field-label">内容（利用先）<span class="optional">なくてもOK</span></span>
+        <input type="text" id="place" name="place" autocomplete="off" placeholder="例: セブン-イレブン">
+      </label>
+
+      <label class="field">
+        <span class="field-label">メモ<span class="optional">なくてもOK</span></span>
+        <input type="text" id="memo" name="memo" autocomplete="off">
+      </label>
+
+      <button type="submit" id="saveButton" class="save-button">保存</button>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </form>
+
+    <!-- 今月のまとめ -->
+    <section class="summary" aria-labelledby="summaryTitle">
+      <div class="summary-head">
+        <h2 id="summaryTitle">今月</h2>
+        <button type="button" id="reloadButton" class="link-button">更新</button>
+      </div>
+      <dl class="summary-grid">
+        <div><dt>収入</dt><dd id="sumIncome">—</dd></div>
+        <div><dt>支出</dt><dd id="sumExpense">—</dd></div>
+        <div><dt>残り</dt><dd id="sumBalance">—</dd></div>
+      </dl>
+      <p id="summaryNote" class="small"></p>
+    </section>
+  </main>
+
+  <!-- config.js を先に読む（app.js が CONFIG を使うため） -->
+  <script src="config.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

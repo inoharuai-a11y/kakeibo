@@ -1,0 +1,254 @@
+/* =============================================================
+   style.css … 見た目
+   色はここの変数（--で始まる名前）を変えると全体が変わります
+   ============================================================= */
+:root {
+  --bg: #f6f4ef;
+  --card: #ffffff;
+  --text: #22201c;
+  --muted: #77726a;
+  --line: #e3ded4;
+  --expense: #b8503a;   /* 支出の色 */
+  --income: #2e8555;    /* 収入の色（シートの緑の行に合わせた） */
+  --accent: var(--expense);
+  --radius: 14px;
+}
+
+body.type-income { --accent: var(--income); }
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+               "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  line-height: 1.5;
+  /* iPhone のノッチ・ホームバーに隠れないように */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+main, .app-header {
+  max-width: 480px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* ---------- ヘッダー ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  padding-bottom: 6px;
+}
+.app-header h1 { font-size: 17px; margin: 0; letter-spacing: 0.02em; }
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 4px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- 設定の案内 ---------- */
+.notice {
+  background: #fff6dc;
+  border: 1px solid #ecd9a0;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 8px 0 16px;
+  font-size: 14px;
+}
+.notice p { margin: 0 0 6px; }
+.copyable {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  word-break: break-all;
+  user-select: all;
+}
+
+/* ---------- フォーム ---------- */
+form {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+
+.field { display: block; margin-bottom: 18px; }
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
+  padding: 0;
+}
+.optional { font-weight: 400; margin-left: 8px; font-size: 12px; }
+
+input[type="text"], input[type="date"], select {
+  width: 100%;
+  font: inherit;
+  font-size: 16px; /* 16px 未満だと iPhone でタップ時に拡大される */
+  color: var(--text);
+  background: #fbfaf7;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 46px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* プルダウン: appearance: none で消えた ▼ を、右端に描き直す */
+select {
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 18px center, right 12px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+select:invalid { color: var(--muted); } /* 「選んでください」のときは薄い字 */
+.field-half { flex: 1; min-width: 0; }
+
+.row { display: flex; gap: 12px; }
+.field-date { flex: 0 0 44%; }
+.field-amount { flex: 1; }
+
+.amount-box { position: relative; display: block; }
+.amount-box .yen {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 18px;
+}
+#amount {
+  padding-left: 30px;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* ---------- 収入／支出の切り替え ---------- */
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #efebe3;
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+.segmented label { position: relative; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented span {
+  display: block;
+  text-align: center;
+  padding: 9px 0;
+  border-radius: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.segmented input:checked + span {
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.segmented input:focus-visible + span { outline: 2px solid var(--accent); }
+
+/* ---------- 選択ボタン（中身はラジオボタン） ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: inline-block;
+  padding: 8px 13px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fbfaf7;
+  font-size: 15px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.chip input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 保存ボタンとメッセージ ---------- */
+.save-button {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.save-button:active { filter: brightness(0.92); }
+.save-button:disabled { opacity: 0.6; }
+
+.message { min-height: 1.5em; margin: 10px 0 0; font-size: 14px; text-align: center; }
+.message.ok { color: var(--income); }
+.message.error { color: #b3261e; }
+
+/* ---------- 今月のまとめ ---------- */
+.summary {
+  margin: 16px 0 24px;
+  padding: 14px 16px;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+.summary-head { display: flex; align-items: center; justify-content: space-between; }
+.summary h2 { font-size: 15px; margin: 0; }
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.summary-grid div { min-width: 0; }
+.summary-grid dt { font-size: 12px; color: var(--muted); }
+.summary-grid dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#sumIncome { color: var(--income); }
+#sumExpense { color: var(--expense); }
+#sumBalance.minus { color: #b3261e; }
+
+.small { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
