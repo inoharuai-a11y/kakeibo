@@ -106,9 +106,11 @@ function bodyText(payload) {
 
 async function readMessage(id) {
   const data = await callGmail(`/messages/${id}?format=full`);
+  // 送られた日時は、元のメールの Date ヘッダー（転送で Gmail に届いた日時ではなく）
+  const sent = Date.parse(headerOf(data.payload || {}, "Date"));
   return {
     id,
-    time: Number(data.internalDate || 0),
+    time: Number.isFinite(sent) ? sent : Number(data.internalDate || 0),
     subject: headerOf(data.payload || {}, "Subject"),
     text: bodyText(data.payload || {}),
   };
@@ -342,7 +344,12 @@ async function importFromMail({ auto = false } = {}) {
     const results = [];
     const logRows = [];
     const now = new Date().toLocaleString("ja-JP");
+    const start = new Date(`${CONFIG.MAIL_IMPORT.START_DATE}T00:00:00+09:00`).getTime();
     for (const mail of mails) {
+      if (mail.time < start) {
+        logRows.push([now, mail.id, mail.subject, `${CONFIG.MAIL_IMPORT.START_DATE} より前のメールなので読まない`]);
+        continue;
+      }
       const items = parseMail(mail.subject, mail.text);
       const lines = applyItems(items, ledger, changes);
       results.push(...lines);

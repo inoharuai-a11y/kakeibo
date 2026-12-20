@@ -40,6 +40,8 @@ const CONFIG = {
   MAIL_IMPORT: {
     // Gmail で探すメール（Gmail の検索窓と同じ書き方）
     QUERY: 'newer_than:90d {from:mail.rakuten-card.co.jp from:mail.paypay-card.co.jp from:01epos.jp from:paypay-corp.co.jp "カード利用のお知らせ" "利用速報" "カードご利用のお知らせ" "出金が完了しました"}',
+    // この日より前に送られたメールは読まない（12/13 までの分はもう明細に入っているため）
+    START_DATE: "2026-12-14",
     // 読んだメールの ID を書いておくタブの名前（なければアプリが作る）
     LOG_SHEET_NAME: "取込記録",
   },
