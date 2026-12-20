@@ -9,7 +9,11 @@
 // =============================================================
 "use strict";
 
-const SCOPE = "https://www.googleapis.com/auth/spreadsheets"; // スプレッドシートの読み書き権限
+// スプレッドシートの読み書き と Gmail を読むだけ の権限（スペース区切り）
+const SCOPE = [
+  "https://www.googleapis.com/auth/spreadsheets",
+  "https://www.googleapis.com/auth/gmail.readonly",
+].join(" ");
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets";
 
@@ -96,7 +100,7 @@ function logout() {
 // 2. Google Sheets API
 // -------------------------------------------------------------
 
-class NeedLoginError extends Error {}
+class NeedLoginError extends Error {} // ログインし直しが必要なとき
 
 // 範囲の書き方: '明細'!A:H  … シート名を ' ' で囲むと日本語名でも確実
 function rangeOf(a1) {
